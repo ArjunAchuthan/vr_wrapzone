@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Agra — Taj Mahal | VR World</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Visit the Taj Mahal in Agra, India in immersive VR. Part of VR World tour.">
+  <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      background: #f9d89c;
+      overflow: hidden;
+    }
+
+    #loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #f9d89c;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      z-index: 9999;
+      transition: opacity 1s;
+    }
+
+    .spinner {
+      margin-top: 20px;
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(255, 204, 102, 0.3);
+      border-top: 3px solid #cc9933;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    #controls-hint {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(40, 20, 0, 0.85);
+      color: #edd;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 0.82em;
+      z-index: 100;
+      pointer-events: none;
+      transition: opacity 2s ease;
+      border: 1px solid rgba(255, 204, 102, 0.3);
+    }
+
+    #controls-hint kbd {
+      background: rgba(255, 204, 102, 0.2);
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid #886;
+      font-family: inherit;
+      color: #ffe;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="loader">
+    <h2>🕌 Loading Agra...</h2>
+    <p>Preparing the Taj Mahal</p>
+    <div class="spinner"></div>
+  </div>
+
+  <div id="controls-hint">
+    <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move &nbsp;|&nbsp;
+    🖱️ Drag to look &nbsp;|&nbsp;
+    <kbd>Esc</kbd> Return to Hub
+  </div>
+
+  <a-scene fog="type:exponential; color:#f9d89c; density:0.012" vr-mode-ui="enabled: true">
+    <a-assets timeout="30000">
+      <a-asset-item id="taj" src="assets/models/taj-mahal.glb"></a-asset-item>
+    </a-assets>
+
+    <a-sky color="#f9d89c"></a-sky>
+    <a-plane color="#e8e0d0" width="120" height="120" rotation="-90 0 0"></a-plane>
+    <a-plane color="#7ab8d8" width="4" height="25" opacity="0.75" rotation="-90 0 0" position="0 0.02 -12"></a-plane>
+
+    <a-light type="ambient" color="#ffe8cc" intensity="1.1"></a-light>
+    <a-light type="directional" color="#ffcc88" intensity="0.8" position="-2 6 2"></a-light>
+
+    <!-- CAMERA — single camera with WASD + look + HUD -->
+    <a-camera id="main-cam" position="0 1.6 8" wasd-controls="acceleration: 30"
+      look-controls="pointerLockEnabled: false">
+      <a-cursor color="#ffffff" fuse="false" raycaster="objects: .clickable"
+        geometry="primitive: ring; radiusInner: 0.018; radiusOuter: 0.022" material="color: white; shader: flat">
+      </a-cursor>
+      <!-- HUD Label -->
+      <a-entity position="0 -0.38 -0.9">
+        <a-plane color="#000" opacity="0.5" width="1.1" height="0.08"></a-plane>
+        <a-text value="Agra, India - Taj Mahal" color="#ffffff" align="center" width="2.8" position="0 0 0.01"></a-text>
+      </a-entity>
+    </a-camera>
+
+    <!-- TAJ MAHAL MODEL -->
+    <a-entity id="taj-model" gltf-model="#taj" position="0 0 -22" scale="0.04 0.04 0.04" rotation="0 0 0">
+    </a-entity>
+
+    <!-- FALLBACK -->
+    <a-entity id="taj-fallback" visible="false">
+      <a-sphere color="#f0ebe0" radius="3" position="0 6 -20"></a-sphere>
+      <a-box color="#e8e0cc" width="10" height="5" depth="8" position="0 2.5 -20"></a-box>
+      <a-cylinder color="#e8e0cc" radius="0.4" height="7" position="-5 3.5 -20"></a-cylinder>
+      <a-sphere color="#e8e0cc" radius="0.6" position="-5 7 -20"></a-sphere>
+      <a-cylinder color="#e8e0cc" radius="0.4" height="7" position="5 3.5 -20"></a-cylinder>
+      <a-sphere color="#e8e0cc" radius="0.6" position="5 7 -20"></a-sphere>
+    </a-entity>
+
+    <!-- CYPRESS TREES -->
+    <a-entity>
+      <a-cylinder color="#2d5a1a" radius="0.25" height="5" position="-3 2.5 -5"></a-cylinder>
+      <a-cone color="#1a4a0a" radius-bottom="0.8" radius-top="0.1" height="4" position="-3 5.5 -5"></a-cone>
+      <a-cylinder color="#2d5a1a" radius="0.25" height="5" position="3 2.5 -5"></a-cylinder>
+      <a-cone color="#1a4a0a" radius-bottom="0.8" radius-top="0.1" height="4" position="3 5.5 -5"></a-cone>
+      <a-cylinder color="#2d5a1a" radius="0.22" height="4.5" position="-6 2.25 -10"></a-cylinder>
+      <a-cone color="#1a4a0a" radius-bottom="0.7" radius-top="0.1" height="3.5" position="-6 5 -10"></a-cone>
+      <a-cylinder color="#2d5a1a" radius="0.22" height="4.5" position="6 2.25 -10"></a-cylinder>
+      <a-cone color="#1a4a0a" radius-bottom="0.7" radius-top="0.1" height="3.5" position="6 5 -10"></a-cone>
+    </a-entity>
+
+    <!-- INFO CARD -->
+    <a-entity position="0 0 3">
+      <a-plane color="#1a0d00" width="5" height="2.8" opacity="0.88" position="0 2.2 0"></a-plane>
+      <a-text value="TAJ MAHAL" position="0 3.3 0.05" color="#ffcc66" align="center" width="6"></a-text>
+      <a-text
+        value="Agra, India&#10;&#10;Built 1631-1648 by Emperor&#10;Shah Jahan in memory of&#10;his wife Mumtaz Mahal.&#10;UNESCO World Heritage Site."
+        position="0 2.2 0.05" color="#ffe8aa" align="center" width="4.5"></a-text>
+    </a-entity>
+
+    <!-- HUB PORTAL -->
+    <a-entity position="-6 0 6">
+      <a-torus class="clickable" id="portal-hub" color="#aaaaff" radius="0.9" radius-tubular="0.05" position="0 1.5 0"
+        animation="property:rotation; to:0 360 0; loop:true; dur:5000; easing:linear">
+      </a-torus>
+      <a-sphere class="clickable" id="portal-hub-sphere" color="#4444aa" radius="0.8" position="0 1.5 0" opacity="0.75"
+        event-set__mouseenter="color: #6666cc" event-set__mouseleave="color: #4444aa">
+      </a-sphere>
+      <a-text value="Hub" position="0 2.8 0" color="#aaaaff" align="center" width="3.5"></a-text>
+    </a-entity>
+
+    <!-- NEXT: COLOSSEUM PORTAL -->
+    <a-entity position="6 0 6">
+      <a-torus class="clickable" id="portal-next" color="#ff8c66" radius="0.9" radius-tubular="0.05" position="0 1.5 0"
+        animation="property:rotation; to:0 360 0; loop:true; dur:5000; easing:linear">
+      </a-torus>
+      <a-sphere class="clickable" id="portal-next-sphere" color="#8a2c00" radius="0.8" position="0 1.5 0" opacity="0.75"
+        event-set__mouseenter="color: #ba5c30" event-set__mouseleave="color: #8a2c00">
+      </a-sphere>
+      <a-text value="Colosseum >" position="0 2.8 0" color="#ff8c66" align="center" width="3.5"></a-text>
+    </a-entity>
+
+    <!-- PREV: PARIS PORTAL -->
+    <a-entity position="0 0 10">
+      <a-torus class="clickable" id="portal-prev" color="#4fc3f7" radius="0.9" radius-tubular="0.05" position="0 1.5 0"
+        animation="property:rotation; to:0 360 0; loop:true; dur:5000; easing:linear">
+      </a-torus>
+      <a-sphere class="clickable" id="portal-prev-sphere" color="#1a6fa8" radius="0.8" position="0 1.5 0" opacity="0.75"
+        event-set__mouseenter="color: #2a9fd8" event-set__mouseleave="color: #1a6fa8">
+      </a-sphere>
+      <a-text value="< Eiffel Tower" position="0 2.8 0" color="#4fc3f7" align="center" width="3.5"></a-text>
+    </a-entity>
+
+  </a-scene>
+
+  <script>
+    const scene = document.querySelector('a-scene');
+
+    scene.addEventListener('loaded', function () {
+      // Hide loader
+      const loader = document.getElementById('loader');
+      loader.style.opacity = '0';
+      setTimeout(() => loader.style.display = 'none', 1000);
+
+      // Fade controls hint
+      setTimeout(() => {
+        const hint = document.getElementById('controls-hint');
+        if (hint) hint.style.opacity = '0';
+        setTimeout(() => { if (hint) hint.style.display = 'none'; }, 2000);
+      }, 8000);
+
+      // Model load / error
+      const model = document.getElementById('taj-model');
+      const fallback = document.getElementById('taj-fallback');
+      model.addEventListener('model-loaded', () => {
+        fallback.setAttribute('visible', 'false');
+        console.log('✅ Taj Mahal loaded');
+      });
+      model.addEventListener('model-error', () => {
+        fallback.setAttribute('visible', 'true');
+        console.warn('⚠️ Taj Mahal model failed to load — using fallback');
+      });
+
+      // Portal click events
+      ['portal-hub', 'portal-hub-sphere'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => {
+          window.location.href = 'index.html';
+        });
+      });
+      ['portal-next', 'portal-next-sphere'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => {
+          window.location.href = 'rome.html';
+        });
+      });
+      ['portal-prev', 'portal-prev-sphere'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => {
+          window.location.href = 'paris.html';
+        });
+      });
+    });
+
+    // Escape key → hub
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') window.location.href = 'index.html';
+    });
+  </script>
+</body>
+
+</html>

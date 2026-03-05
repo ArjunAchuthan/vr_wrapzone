@@ -1,14 +1,218 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
-  </head>
-  <body>
-    <a-scene>
-      <a-sky color="#87CEEB"></a-sky>
-      <a-camera position="0 1.6 0"><a-cursor></a-cursor></a-camera>
-      <a-text value="VR World — Loading..." position="0 2.5 -3"
-              color="white" align="center"></a-text>
-    </a-scene>
-  </body>
+
+<head>
+  <title>WrapZone </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="VR World — An immersive virtual reality tour of iconic world landmarks. Visit Paris, India, and Rome.">
+  <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      background: #000;
+      overflow: hidden;
+    }
+
+    #loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000011;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      z-index: 9999;
+      transition: opacity 1s ease;
+    }
+
+    #loader h1 {
+      font-size: 2.5em;
+      margin: 0;
+      letter-spacing: 2px;
+    }
+
+    #loader p {
+      color: #8888ff;
+      margin-top: 10px;
+      font-size: 1.1em;
+    }
+
+    .spinner {
+      margin-top: 30px;
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(136, 136, 255, 0.2);
+      border-top: 3px solid #8888ff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    #controls-hint {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 17, 0.85);
+      color: #aac;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 0.85em;
+      z-index: 100;
+      pointer-events: none;
+      transition: opacity 2s ease;
+      border: 1px solid rgba(136, 136, 255, 0.3);
+    }
+
+    #controls-hint kbd {
+      background: rgba(136, 136, 255, 0.2);
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid #556;
+      font-family: inherit;
+      color: #ddf;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="loader">
+    <h1>🌍 VR World</h1>
+    <p>Loading universe...</p>
+    <div class="spinner"></div>
+  </div>
+
+  <div id="controls-hint">
+    <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move &nbsp;|&nbsp;
+    🖱️ Drag to look &nbsp;|&nbsp;
+    👆 Click a portal to travel
+  </div>
+
+  <a-scene background="color: #000011" vr-mode-ui="enabled: true">
+    <a-assets>
+      <img id="hub-sky"
+        src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Milky_Way_Arch.jpg/2560px-Milky_Way_Arch.jpg"
+        crossorigin="anonymous">
+    </a-assets>
+
+    <a-sky src="#hub-sky" rotation="0 -60 0"></a-sky>
+    <a-circle color="#05051a" radius="40" rotation="-90 0 0" position="0 -0.01 0"></a-circle>
+
+    <a-light type="ambient" color="#334" intensity="1"></a-light>
+    <a-light type="point" color="#6699ff" intensity="1.5" position="0 6 0"></a-light>
+
+    <!-- CAMERA — single camera with WASD + mouse look, NO fuse (click only) -->
+    <a-camera id="main-cam" position="0 1.6 0" wasd-controls="acceleration: 30"
+      look-controls="pointerLockEnabled: false">
+      <a-cursor color="#ffffff" fuse="false" raycaster="objects: .clickable"
+        geometry="primitive: ring; radiusInner: 0.018; radiusOuter: 0.022" material="color: white; shader: flat">
+      </a-cursor>
+    </a-camera>
+
+    <!-- TITLE -->
+    <a-text value="VR WORLD" position="0 5 -8" color="#ffffff" align="center" width="14"
+      animation="property:position; to:0 5.3 -8; loop:true; dir:alternate; dur:3000; easing:easeInOutSine">
+    </a-text>
+    <a-text value="Click a destination to travel" position="0 4 -8" color="#8888ff" align="center" width="8">
+    </a-text>
+
+    <!-- PARIS PORTAL (left) -->
+    <a-entity position="-8 0 -8">
+      <a-torus color="#4fc3f7" radius="1.5" radius-tubular="0.06" position="0 2 0"
+        animation="property:rotation; to:0 360 0; loop:true; dur:8000; easing:linear"></a-torus>
+      <a-sphere class="clickable" id="portal-paris" radius="1.3" position="0 2 0" color="#1a6fa8" opacity="0.7"
+        animation="property:scale; to:1.08 1.08 1.08; loop:true; dir:alternate; dur:1500; easing:easeInOutSine">
+      </a-sphere>
+      <a-cylinder color="#4fc3f7" radius="1.6" height="0.05" position="0 0.03 0"
+        animation="property:rotation; to:0 360 0; loop:true; dur:5000; easing:linear"></a-cylinder>
+      <a-text value="PARIS" position="0 3.8 0" color="#4fc3f7" align="center" width="5"></a-text>
+      <a-text value="France - Eiffel Tower" position="0 3.2 0" color="#aaddff" align="center" width="4.5"></a-text>
+    </a-entity>
+
+    <!-- INDIA PORTAL (center-back) -->
+    <a-entity position="0 0 -14">
+      <a-torus color="#ffcc66" radius="1.5" radius-tubular="0.06" position="0 2 0"
+        animation="property:rotation; to:0 360 0; loop:true; dur:8000; easing:linear"></a-torus>
+      <a-sphere class="clickable" id="portal-india" radius="1.3" position="0 2 0" color="#8a5c00" opacity="0.7"
+        animation="property:scale; to:1.08 1.08 1.08; loop:true; dir:alternate; dur:1800; easing:easeInOutSine">
+      </a-sphere>
+      <a-cylinder color="#ffcc66" radius="1.6" height="0.05" position="0 0.03 0"
+        animation="property:rotation; to:0 360 0; loop:true; dur:5000; easing:linear"></a-cylinder>
+      <a-text value="AGRA" position="0 3.8 0" color="#ffcc66" align="center" width="5"></a-text>
+      <a-text value="India - Taj Mahal" position="0 3.2 0" color="#ffe8aa" align="center" width="4.5"></a-text>
+    </a-entity>
+
+    <!-- ROME PORTAL (right) -->
+    <a-entity position="8 0 -8">
+      <a-torus color="#ff8c66" radius="1.5" radius-tubular="0.06" position="0 2 0"
+        animation="property:rotation; to:0 360 0; loop:true; dur:8000; easing:linear"></a-torus>
+      <a-sphere class="clickable" id="portal-rome" radius="1.3" position="0 2 0" color="#8a2c00" opacity="0.7"
+        animation="property:scale; to:1.08 1.08 1.08; loop:true; dir:alternate; dur:2000; easing:easeInOutSine">
+      </a-sphere>
+      <a-cylinder color="#ff8c66" radius="1.6" height="0.05" position="0 0.03 0"
+        animation="property:rotation; to:0 360 0; loop:true; dur:5000; easing:linear"></a-cylinder>
+      <a-text value="ROME" position="0 3.8 0" color="#ff8c66" align="center" width="5"></a-text>
+      <a-text value="Italy - Colosseum" position="0 3.2 0" color="#ffccaa" align="center" width="4.5"></a-text>
+    </a-entity>
+
+    <!-- PARTICLE GROUND GLOW -->
+    <a-ring color="#4466ff" radius-inner="5" radius-outer="5.1" position="0 0.02 0" rotation="-90 0 0" opacity="0.3"
+      animation="property:scale; to:1.5 1.5 1.5; loop:true; dir:alternate; dur:4000; easing:easeInOutSine">
+    </a-ring>
+
+  </a-scene>
+
+  <script>
+    // Portal navigation map
+    const portals = {
+      'portal-paris': 'paris.html',
+      'portal-india': 'india.html',
+      'portal-rome': 'rome.html'
+    };
+
+    document.querySelector('a-scene').addEventListener('loaded', function () {
+      // Hide loader
+      const loader = document.getElementById('loader');
+      loader.style.opacity = '0';
+      setTimeout(() => loader.style.display = 'none', 1000);
+
+      // Fade out controls hint after 8 seconds
+      setTimeout(() => {
+        const hint = document.getElementById('controls-hint');
+        if (hint) hint.style.opacity = '0';
+        setTimeout(() => { if (hint) hint.style.display = 'none'; }, 2000);
+      }, 8000);
+
+      // Bind portal click events (A-Frame click = cursor click or mouse click)
+      Object.keys(portals).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('click', () => {
+            window.location.href = portals[id];
+          });
+        }
+      });
+    });
+
+    // Keyboard shortcuts: number keys for quick travel
+    document.addEventListener('keydown', function (e) {
+      if (e.key === '1') window.location.href = 'paris.html';
+      if (e.key === '2') window.location.href = 'india.html';
+      if (e.key === '3') window.location.href = 'rome.html';
+    });
+  </script>
+</body>
+
 </html>
